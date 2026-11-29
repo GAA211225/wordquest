@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6c5ce7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WordQuest">
+<title>WordQuest · Inglés por misiones</title>
+<style>
+:root{
+  --bg:#f6f4ff; --card:#fff; --ink:#22213a; --mute:#767494; --pri:#6c5ce7; --pri2:#a29bfe;
+  --ok:#00b894; --bad:#e17055; --gold:#fdcb6e; --line:#e6e3f7;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#16152b; --card:#222042; --ink:#f2f0ff; --mute:#a9a6cf; --line:#34316a}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 90px}
+h1,h2,h3{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));border-radius:99px;transition:width .4s}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:17px;font-family:inherit;color:#fff;background:var(--pri);cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#4a3b00}
+.btn[disabled]{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)}
+.topic:active{transform:scale(.97)}
+.topic .e{font-size:30px}
+.topic b{display:block;margin:4px 0 8px}
+.mute{color:var(--mute);font-size:14px}
+.mission{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.mission:first-of-type{border-top:0}
+.mission .t{flex:1}
+.mission .bar{margin-top:6px;height:7px}
+.mission button{border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;font-family:inherit;background:var(--gold);color:#4a3b00;cursor:pointer}
+.mission .done{font-size:20px}
+.word{text-align:center;padding:26px 12px}
+.word .em{font-size:64px}
+.word .en{font-size:34px;font-weight:800;margin:6px 0}
+.say{border:0;background:var(--line);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:15px;cursor:pointer}
+.opts{display:grid;gap:10px}
+.opt{padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:18px;font-family:inherit;cursor:pointer;text-align:left}
+.opt.ok{border-color:var(--ok);background:rgba(0,184,148,.15)}
+.opt.bad{border-color:var(--bad);background:rgba(225,112,85,.15)}
+.ex{margin-top:12px;font-style:italic;color:var(--mute)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav div{display:flex;width:100%;max-width:520px}
+.nav button{flex:1;border:0;background:none;padding:12px 4px;font-weight:600;font-size:12px;font-family:inherit;color:var(--mute);cursor:pointer}
+.nav button.on{color:var(--pri)}
+.nav button span{display:block;font-size:22px}
+.reward{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.reward:first-of-type{border-top:0}
+.reward .t{flex:1;font-weight:600}
+.reward button{border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;font-family:inherit;background:var(--pri);color:#fff;cursor:pointer}
+.reward button[disabled]{background:var(--line);color:var(--mute)}
+.reward .x{background:none;color:var(--mute);padding:4px 8px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px}
+.center{text-align:center}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;cursor:pointer;color:var(--ink);font-family:inherit;font-size:16px}
+.choice:active{transform:scale(.98)}
+.choice>span{font-size:36px}
+.choice small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.link{background:none;border:0;color:var(--pri);font:inherit;font-weight:700;cursor:pointer;padding:8px 0}
+.nav button{min-width:0}
+.big{font-size:56px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;z-index:9;animation:pop .25s}
+@keyframes pop{from{transform:translate(-50%,-14px);opacity:0}}
+.fly{position:fixed;font-size:26px;pointer-events:none;z-index:9;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),-220px) rotate(var(--r));opacity:0}}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.x-close{background:none;border:0;font-size:24px;color:var(--mute);cursor:pointer;padding:4px 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="firebase-config.js"></script>
+<script src="cloud.js"></script>
+<script>
+/* ============ CONTENIDO ============ */
+// [inglés, español, emoji, ejemplo]
+const TOPICS = [
+ {id:'work',name:'Oficina',emoji:'💼',words:[
+  ['deadline','fecha límite','⏰','The deadline is Friday.'],
+  ['meeting','reunión','👥','We have a meeting at ten.'],
+  ['schedule','horario','📅','Check the schedule, please.'],
+  ['boss','jefe','🧑‍💼','My boss is very kind.'],
+  ['report','informe','📄','I finished the report.'],
+  ['invoice','factura','🧾','Please send the invoice.'],
+  ['salary','salario','💰','Her salary is good.'],
+  ['colleague','colega','🤝','A colleague helped me.'],
+  ['task','tarea','✅','This task is easy.'],
+  ['attachment','archivo adjunto','📎','See the attachment below.']]},
+ {id:'tech',name:'Tecnología',emoji:'💻',words:[
+  ['bug','error (de software)','🐛','There is a bug in the app.'],
+  ['update','actualización','🔄','Install the update now.'],
+  ['password','contraseña','🔑','I forgot my password.'],
+  ['download','descargar','⬇️','Download the file here.'],
+  ['screen','pantalla','🖥️','The screen is broken.'],
+  ['network','red','🌐','The network is slow.'],
+  ['backup','copia de seguridad','💾','Make a backup today.'],
+  ['database','base de datos','🗄️','The database is down.'],
+  ['feature','función','✨','A new feature is ready.'],
+  ['device','dispositivo','📱','Connect your device.']]},
+ {id:'health',name:'Salud',emoji:'🩺',words:[
+  ['fever','fiebre','🤒','She has a fever.'],
+  ['headache','dolor de cabeza','🤕','I have a headache.'],
+  ['prescription','receta médica','💊','Take the prescription to the pharmacy.'],
+  ['appointment','cita','📆','I have an appointment today.'],
+  ['symptom','síntoma','🌡️','What are your symptoms?'],
+  ['allergy','alergia','🤧','He has a nut allergy.'],
+  ['injury','lesión','🩹','It is a small injury.'],
+  ['nurse','enfermero/a','👩‍⚕️','The nurse is coming.'],
+  ['surgery','cirugía','🏥','The surgery went well.'],
+  ['vaccine','vacuna','💉','Get the vaccine.']]},
+ {id:'food',name:'Restaurante',emoji:'🍽️',words:[
+  ['menu','menú','📋','Can I see the menu?'],
+  ['bill','cuenta','🧾','The bill, please.'],
+  ['tip','propina','💵','Leave a tip.'],
+  ['waiter','mesero','🤵','The waiter is nice.'],
+  ['order','pedido / pedir','🛎️','I want to order now.'],
+  ['appetizer','entrada','🥗','We share an appetizer.'],
+  ['dessert','postre','🍰','I want dessert.'],
+  ['reservation','reservación','📞','I have a reservation.'],
+  ['leftovers','sobras','🥡','Take the leftovers home.'],
+  ['recipe','receta (de cocina)','👨‍🍳','Share the recipe!']]},
+ {id:'travel',name:'Viajes',emoji:'✈️',words:[
+  ['luggage','equipaje','🧳','My luggage is heavy.'],
+  ['passport','pasaporte','🛂','Show your passport.'],
+  ['boarding pass','pase de abordar','🎫','Here is my boarding pass.'],
+  ['delay','retraso','⌛','The flight has a delay.'],
+  ['gate','puerta de embarque','🚪','Go to gate twelve.'],
+  ['customs','aduana','🛃','We wait at customs.'],
+  ['ticket','boleto','🎟️','Buy a ticket online.'],
+  ['sightseeing','turismo','🗺️','We love sightseeing.'],
+  ['check-in','registro (llegada)','🏨','Check-in is at three.'],
+  ['souvenir','recuerdo','🎁','I bought a souvenir.']]},
+ {id:'biz',name:'Negocios',emoji:'📈',words:[
+  ['customer','cliente','🛍️','The customer is happy.'],
+  ['discount','descuento','🏷️','Ask for a discount.'],
+  ['contract','contrato','📝','Sign the contract.'],
+  ['profit','ganancia','📊','We made a profit.'],
+  ['budget','presupuesto','🧮','Our budget is small.'],
+  ['deal','trato / acuerdo','🤝','It is a good deal.'],
+  ['supplier','proveedor','🚚','The supplier is late.'],
+  ['negotiate','negociar','🗣️','Let us negotiate.'],
+  ['deliver','entregar','📦','We deliver tomorrow.'],
+  ['refund','reembolso','↩️','I want a refund.']]} ,
+ {id:'law',name:'Derecho',emoji:'⚖️',words:[
+  ['lawsuit','demanda','📜','They filed a lawsuit.'],
+  ['court','tribunal','🏛️','The case is in court.'],
+  ['judge','juez','👨‍⚖️','The judge listens carefully.'],
+  ['evidence','prueba','🔍','We need more evidence.'],
+  ['witness','testigo','👁️','The witness spoke clearly.'],
+  ['lawyer','abogado','💼','Call your lawyer.'],
+  ['verdict','veredicto','🔨','The verdict was fair.'],
+  ['appeal','apelación','📤','They will appeal.'],
+  ['defendant','acusado / demandado','🧍','The defendant is calm.'],
+  ['plaintiff','demandante','🗣️','The plaintiff won.']]},
+ {id:'eng',name:'Ingeniería',emoji:'🏗️',words:[
+  ['blueprint','plano','📐','Read the blueprint first.'],
+  ['load','carga','🏋️','The beam holds the load.'],
+  ['beam','viga','🧱','The steel beam is strong.'],
+  ['welding','soldadura','🔥','Welding needs safety gear.'],
+  ['circuit','circuito','🔌','Check the circuit.'],
+  ['voltage','voltaje','⚡','The voltage is too high.'],
+  ['prototype','prototipo','🛠️','We built a prototype.'],
+  ['tolerance','tolerancia','📏','The tolerance is tight.'],
+  ['maintenance','mantenimiento','🔧','Maintenance is on Monday.'],
+  ['specification','especificación','📋','Follow the specification.']]},
+ {id:'edu',name:'Educación',emoji:'🎓',words:[
+  ['lesson plan','plan de clase','📝','My lesson plan is ready.'],
+  ['classroom','aula','🏫','The classroom is full.'],
+  ['grade','calificación','💯','Her grade is excellent.'],
+  ['homework','tarea (escolar)','📚','Do your homework.'],
+  ['curriculum','plan de estudios','📖','The curriculum changed.'],
+  ['assessment','evaluación','🧪','The assessment is tomorrow.'],
+  ['feedback','retroalimentación','💬','Give students feedback.'],
+  ['attendance','asistencia','🙋','Attendance is required.'],
+  ['learner','aprendiz','🧒','Every learner is different.'],
+  ['syllabus','programa del curso','🗒️','Read the syllabus.']]},
+ {id:'mkt',name:'Marketing y diseño',emoji:'🎨',words:[
+  ['brand','marca','🏷️','Our brand is growing.'],
+  ['audience','audiencia','👀','Know your audience.'],
+  ['campaign','campaña','📣','The campaign starts today.'],
+  ['logo','logotipo','🖼️','I designed the logo.'],
+  ['layout','composición / diseño','🧩','The layout is clean.'],
+  ['target','público objetivo','🎯','Define your target.'],
+  ['engagement','interacción','❤️','Engagement went up.'],
+  ['slogan','eslogan','💡','Our slogan is short.'],
+  ['draft','borrador','✏️','Send me the draft.'],
+  ['trend','tendencia','📈','This is a new trend.']]},
+ {id:'fin',name:'Finanzas',emoji:'📊',words:[
+  ['tax','impuesto','🧾','Pay your tax online.'],
+  ['asset','activo','🏦','The house is an asset.'],
+  ['debt','deuda','⛓️','She paid her debt.'],
+  ['revenue','ingresos','💹','Revenue grew ten percent.'],
+  ['expense','gasto','💸','Rent is our main expense.'],
+  ['balance sheet','balance general','📑','Review the balance sheet.'],
+  ['audit','auditoría','🔎','The audit starts Monday.'],
+  ['interest rate','tasa de interés','📉','The interest rate is low.'],
+  ['investment','inversión','🪙','It is a safe investment.'],
+  ['payroll','nómina','👛','Payroll closes on Friday.']]},
+ {id:'acad',name:'Inglés académico',emoji:'📚',words:[
+  ['essay','ensayo','✍️','Write a short essay.'],
+  ['research','investigación','🔬','I do research on this.'],
+  ['thesis','tesis','🎓','My thesis is almost done.'],
+  ['lecture','clase magistral','🧑‍🏫','The lecture was long.'],
+  ['assignment','trabajo asignado','📋','The assignment is due today.'],
+  ['scholarship','beca','🏅','She won a scholarship.'],
+  ['reference','referencia bibliográfica','🔗','Add a reference here.'],
+  ['abstract','resumen (de un artículo)','📃','Read the abstract first.'],
+  ['peer','compañero / par','🧑‍🤝‍🧑','Ask a peer to review it.'],
+  ['hypothesis','hipótesis','🧬','The hypothesis was wrong.']]},
+ {id:'interview',name:'Entrevista de trabajo',emoji:'💬',words:[
+  ['resume','currículum','📄','Send your resume.'],
+  ['interview','entrevista','🎙️','The interview is at nine.'],
+  ['skills','habilidades','🧠','List your skills.'],
+  ['strengths','fortalezas','💪','What are your strengths?'],
+  ['experience','experiencia','🧭','I have five years of experience.'],
+  ['hire','contratar','🤝','They want to hire me.'],
+  ['applicant','candidato','🙋','Each applicant waits outside.'],
+  ['promotion','ascenso','🚀','She got a promotion.'],
+  ['teamwork','trabajo en equipo','👫','Teamwork is key.'],
+  ['resign','renunciar','🚪','He decided to resign.']]},
+ {id:'tools',name:'Herramientas',emoji:'🔧',words:[
+  ['wrench','llave (herramienta)','🔧','Pass me the wrench.'],
+  ['screwdriver','destornillador','🪛','I need a screwdriver.'],
+  ['hammer','martillo','🔨','Use the hammer here.'],
+  ['pliers','pinzas','🗜️','Hold it with pliers.'],
+  ['drill','taladro','🛠️','The drill is loud.'],
+  ['bolt','perno','🔩','Tighten the bolt.'],
+  ['nut','tuerca','⚙️','The nut is loose.'],
+  ['screw','tornillo','🪛','Add one more screw.'],
+  ['tape measure','flexómetro','📏','Where is the tape measure?'],
+  ['level','nivel (herramienta)','📐','Check it with the level.']]},
+ {id:'civil',name:'Construcción y civil',emoji:'🧱',words:[
+  ['concrete','concreto','🧱','Pour the concrete today.'],
+  ['foundation','cimentación','🏠','The foundation is solid.'],
+  ['rebar','varilla corrugada','🪵','Place the rebar first.'],
+  ['scaffold','andamio','🪜','Check the scaffold daily.'],
+  ['excavation','excavación','⛏️','The excavation is deep.'],
+  ['asphalt','asfalto','🛣️','They lay the asphalt.'],
+  ['bridge','puente','🌉','The bridge is new.'],
+  ['survey','levantamiento topográfico','🗺️','We did a land survey.'],
+  ['mortar','mortero','🧰','Mix the mortar.'],
+  ['slab','losa','⬛','The slab dries slowly.']]},
+ {id:'elec',name:'Electricidad y electrónica',emoji:'⚡',words:[
+  ['wire','cable (hilo)','🧵','Cut the wire here.'],
+  ['current','corriente','🔋','The current is stable.'],
+  ['resistor','resistencia (componente)','🟤','Replace the resistor.'],
+  ['capacitor','capacitor','🔋','The capacitor failed.'],
+  ['switch','interruptor','🔘','Flip the switch.'],
+  ['outlet','tomacorriente','🔌','There is no outlet here.'],
+  ['fuse','fusible','💥','The fuse blew.'],
+  ['ground','tierra (conexión)','⏚','Connect the ground wire.'],
+  ['sensor','sensor','📡','The sensor reads heat.'],
+  ['battery','batería','🔋','The battery is low.']]},
+ {id:'mech',name:'Mecánica',emoji:'⚙️',words:[
+  ['gear','engranaje','⚙️','The gear is worn.'],
+  ['bearing','rodamiento','⚪','Change the bearing.'],
+  ['shaft','eje','📍','The shaft is bent.'],
+  ['torque','par de torsión','🔄','Apply the right torque.'],
+  ['pump','bomba','⛽','The pump is leaking.'],
+  ['valve','válvula','🚰','Close the valve.'],
+  ['piston','pistón','🔩','The piston moves fast.'],
+  ['engine','motor','🚗','The engine is hot.'],
+  ['lubricant','lubricante','🛢️','Add some lubricant.'],
+  ['friction','fricción','🔥','Friction creates heat.']]},
+ {id:'safety',name:'Seguridad industrial',emoji:'🦺',words:[
+  ['hard hat','casco','⛑️','Wear your hard hat.'],
+  ['safety goggles','lentes de seguridad','🥽','Put on safety goggles.'],
+  ['gloves','guantes','🧤','Use gloves, please.'],
+  ['hazard','peligro','⚠️','This is a hazard.'],
+  ['fire extinguisher','extintor','🧯','Where is the fire extinguisher?'],
+  ['emergency exit','salida de emergencia','🚪','Keep the emergency exit clear.'],
+  ['risk assessment','evaluación de riesgos','📋','Do a risk assessment.'],
+  ['spill','derrame','💧','Clean the spill now.'],
+  ['harness','arnés','🪢','Wear a harness up there.'],
+  ['ventilation','ventilación','🌬️','The ventilation is poor.']]},
+ {id:'proj',name:'Proyectos y reportes',emoji:'📋',words:[
+  ['scope','alcance','🎯','Define the project scope.'],
+  ['milestone','hito','🚩','We reached a milestone.'],
+  ['stakeholder','parte interesada','🧑‍💼','Inform every stakeholder.'],
+  ['requirement','requisito','📌','This is a key requirement.'],
+  ['risk','riesgo','🎲','The risk is low.'],
+  ['progress report','informe de avance','📈','Send the progress report.'],
+  ['bottleneck','cuello de botella','🍾','We found a bottleneck.'],
+  ['troubleshooting','diagnóstico de fallas','🩻','Troubleshooting takes time.'],
+  ['quality control','control de calidad','✅','Quality control checks it.'],
+  ['workload','carga de trabajo','📚','My workload is heavy.']]},
+ {id:'kit',name:'Cocina y utensilios',emoji:'🔪',words:[
+  ['knife','cuchillo','🔪','Use a sharp knife.'],
+  ['cutting board','tabla de cortar','🪵','Clean the cutting board.'],
+  ['pan','sartén','🍳','Heat the pan first.'],
+  ['pot','olla','🍲','Fill the pot with water.'],
+  ['oven','horno','♨️','Preheat the oven.'],
+  ['stove','estufa','🔥','Turn off the stove.'],
+  ['whisk','batidor de globo','🥄','Use a whisk here.'],
+  ['ladle','cucharón','🥣','Serve it with a ladle.'],
+  ['grater','rallador','🧀','Use the grater.'],
+  ['blender','licuadora','🥤','Put it in the blender.']]},
+ {id:'cook',name:'Técnicas de cocina',emoji:'🍳',words:[
+  ['to boil','hervir','♨️','Boil the eggs.'],
+  ['to fry','freír','🍟','Fry the onions.'],
+  ['to grill','asar a la parrilla','🥩','We grill the meat.'],
+  ['to bake','hornear','🍞','Bake it for an hour.'],
+  ['to simmer','cocer a fuego lento','🥘','Simmer the sauce.'],
+  ['to chop','picar','🔪','Chop the garlic.'],
+  ['to slice','rebanar','🍅','Slice the tomatoes.'],
+  ['to stir','revolver','🥄','Stir it slowly.'],
+  ['to season','sazonar','🧂','Season the chicken.'],
+  ['to marinate','marinar','🍖','Marinate it overnight.']]},
+ {id:'ingr',name:'Ingredientes',emoji:'🧂',words:[
+  ['flour','harina','🌾','Add two cups of flour.'],
+  ['butter','mantequilla','🧈','Melt the butter.'],
+  ['garlic','ajo','🧄','Crush the garlic.'],
+  ['onion','cebolla','🧅','Chop one onion.'],
+  ['herbs','hierbas aromáticas','🌿','Add fresh herbs.'],
+  ['spices','especias','🌶️','I love strong spices.'],
+  ['broth','caldo','🍜','Pour in the broth.'],
+  ['dough','masa','🥖','Let the dough rest.'],
+  ['seafood','mariscos','🦐','We serve fresh seafood.'],
+  ['sauce','salsa','🥫','The sauce is spicy.']]},
+ {id:'crew',name:'Equipo de cocina',emoji:'👨‍🍳',words:[
+  ['chef','chef','👨‍🍳','The chef is ready.'],
+  ['sous chef','subchef','🧑‍🍳','The sous chef helps him.'],
+  ['line cook','cocinero de línea','🔥','A line cook works fast.'],
+  ['dishwasher','lavaplatos','🧽','The dishwasher is busy.'],
+  ['host','anfitrión','🙋','The host seats guests.'],
+  ['shift','turno','🕒','My shift ends at ten.'],
+  ['prep','preparación previa','🥕','Start the prep early.'],
+  ['station','estación (puesto)','🧑‍🍳','Keep your station clean.'],
+  ['kitchen ticket','comanda','🧾','A new kitchen ticket came in.'],
+  ['plating','emplatado','🍽️','Plating is an art.']]},
+ {id:'hyg',name:'Higiene y seguridad alimentaria',emoji:'🧼',words:[
+  ['cross-contamination','contaminación cruzada','🚫','Avoid cross-contamination.'],
+  ['expiration date','fecha de caducidad','📅','Check the expiration date.'],
+  ['raw','crudo','🥩','The chicken is raw.'],
+  ['cooked','cocido','🍗','The fish is cooked.'],
+  ['fridge','refrigerador','🧊','Keep it in the fridge.'],
+  ['freezer','congelador','❄️','Put it in the freezer.'],
+  ['apron','delantal','🥼','Wear a clean apron.'],
+  ['hairnet','cofia','👒','Use a hairnet.'],
+  ['to sanitize','desinfectar','🧴','Sanitize the table.'],
+  ['food poisoning','intoxicación alimentaria','🤢','It caused food poisoning.']]}
+];
+const AREAS = [
+  {id:'health',name:'Salud',emoji:'🩺',topics:['health']},
+  {id:'tech',name:'Tecnología y sistemas',emoji:'💻',topics:['tech']},
+  {id:'eng',name:'Ingeniería',emoji:'🏗️',topics:['eng','tools','civil','elec','mech','safety','proj']},
+  {id:'law',name:'Derecho',emoji:'⚖️',topics:['law']},
+  {id:'biz',name:'Administración y finanzas',emoji:'📈',topics:['biz','fin']},
+  {id:'edu',name:'Educación',emoji:'🍎',topics:['edu']},
+  {id:'mkt',name:'Marketing y diseño',emoji:'🎨',topics:['mkt']},
+  {id:'tour',name:'Gastronomía y turismo',emoji:'🍽️',topics:['kit','cook','ingr','crew','hyg','food','travel']}
+];
+TOPICS.forEach(t=>t.words.forEach(w=>w[4]=t.id)); // cada palabra recuerda su tema
+const DEFAULT_REWARDS = [
+  {id:'r1',name:'Un café ☕',cost:150},
+  {id:'r2',name:'10 min de redes 📱',cost:100},
+  {id:'r3',name:'Un capítulo de mi serie 🍿',cost:300},
+  {id:'r4',name:'Antojo o postre 🍫',cost:500}
+];
+const SESSION_SIZE = 5, LEVEL_XP = 200;
+
+/* ============ ESTADO ============ */
+const KEY='wordquest_v1';
+const today=()=>new Date().toLocaleDateString('en-CA');
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')};
+let S = load();
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)); if(s) return s;}catch(e){}
+  return {points:0,xp:0,streak:0,lastDay:null,words:{},rewards:DEFAULT_REWARDS,history:[],day:null,profile:null,updated:0};
+}
+function save(keep){
+  if(!keep)S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!keep&&window.cloud)cloud.touch();
+}
+// puente para cloud.js (cuentas)
+window.wq={get:()=>S,set:x=>{S=x;ensureDay();save(true);render()}};
+function ensureDay(){
+  if(!S.day||S.day.date!==today()) S.day={date:today(),sessions:0,newWords:0,best:0,claimed:{}};
+}
+ensureDay();
+
+const MISSIONS = [
+  {id:'m1',text:'Completa 1 sesión',goal:1,get:d=>d.sessions,reward:30},
+  {id:'m2',text:'Aprende 5 palabras nuevas',goal:5,get:d=>d.newWords,reward:40},
+  {id:'m3',text:'Acierta 4 seguidas',goal:4,get:d=>d.best,reward:50}
+];
+
+/* ============ UTILIDADES ============ */
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const lvl=()=>Math.floor(S.xp/LEVEL_XP)+1;
+const wkey=(t,w)=>w[4]+':'+w[0];
+const wlevel=(t,w)=>S.words[wkey(t,w)]||0;
+function topicProgress(t){return t.words.filter(w=>wlevel(t,w)>=2).length}
+function toast(msg){const e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
+function burst(emoji='⭐',n=10){
+  for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fly';e.textContent=emoji;
+    e.style.left=(30+Math.random()*40)+'vw';e.style.top='55vh';
+    e.style.setProperty('--dx',(Math.random()*160-80)+'px');e.style.setProperty('--r',(Math.random()*360-180)+'deg');
+    document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
+}
+function say(text){
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function addPoints(n){S.points+=n;S.xp+=n}
+
+/* ============ PERFIL Y RUTA ============ */
+const AREA=()=>AREAS.find(a=>a.id===S.profile.area);
+const KIND=()=>S.profile.kind==='student'?'Estudiante':'Profesionista';
+function pathTopics(){
+  const extra=S.profile.kind==='student'?['acad']:['work','interview'];
+  return [...AREA().topics,...extra].map(id=>TOPICS.find(t=>t.id===id));
+}
+function mixTopic(){return {id:'mix',name:'Mi ruta',words:pathTopics().flatMap(t=>t.words)}}
+let onb={kind:null};
+function pickKind(k){onb.kind=k;render()}
+function pickArea(id){S.profile={kind:onb.kind,area:id};onb={kind:null};save();view='home';render();window.scrollTo(0,0)}
+function changeProfile(){onb={kind:null};view='onboard';render()}
+function renderOnboard(app){
+  if(!onb.kind){
+    app.innerHTML=`<div class="center" style="padding:28px 0 18px"><div class="big">🚀</div><h1>WordQuest</h1>
+      <p class="mute">El inglés que de verdad vas a usar en tu carrera o trabajo. Sesiones de 2 minutos, con misiones y premios.</p></div>
+      <h3 style="margin-bottom:12px">¿Quién eres?</h3>
+      <button class="choice" onclick="pickKind('student')"><span>🎓</span><div><b>Soy estudiante</b><small>Siento que no domino el inglés de mi carrera</small></div></button>
+      <button class="choice" onclick="pickKind('pro')"><span>💼</span><div><b>Soy profesionista</b><small>Quiero inglés para mi área de trabajo</small></div></button>`;
+  }else{
+    app.innerHTML=`<button class="link" onclick="onb.kind=null;render()">← Atrás</button>
+      <h2 style="margin:6px 0 4px">${onb.kind==='student'?'¿Qué estudias?':'¿En qué área trabajas?'}</h2>
+      <p class="mute" style="margin:0 0 14px">Vamos a empezar con el vocabulario que más te sirve. Puedes cambiarlo cuando quieras.</p>
+      <div class="grid">${AREAS.map(a=>`<button class="topic" onclick="pickArea('${a.id}')"><div class="e">${a.emoji}</div><b style="margin:6px 0 0">${a.name}</b></button>`).join('')}</div>`;
+  }
+}
+
+/* ============ VISTAS ============ */
+let view='home', sess=null;
+
+function render(){
+  const app=$('#app');
+  if(view==='session') return renderSession(app);
+  if(view==='summary') return renderSummary(app);
+  if(!S.profile||view==='onboard') return renderOnboard(app);
+  const header=`<div class="top"><h2>WordQuest 🚀</h2>
+    <div><span class="chip">🔥 ${S.streak}</span> <span class="chip">⭐ ${S.points}</span></div></div>`;
+  let body='';
+  if(view==='home') body=homeView();
+  if(view==='rewards') body=rewardsView();
+  if(view==='profile') body=profileView();
+  app.innerHTML=header+body+`<div class="nav"><div>
+    <button class="${view==='home'?'on':''}" onclick="go('home')"><span>🏠</span>Misiones</button>
+    <button class="${view==='rewards'?'on':''}" onclick="go('rewards')"><span>🎁</span>Premios</button>
+    <button class="${view==='profile'?'on':''}" onclick="go('profile')"><span>👤</span>Perfil</button>
+  </div></div>`;
+}
+function go(v){view=v;render();window.scrollTo(0,0)}
+
+function homeView(){
+  ensureDay();
+  const into=S.xp%LEVEL_XP;
+  const missions=MISSIONS.map(m=>{
+    const cur=Math.min(m.get(S.day),m.goal), done=cur>=m.goal, claimed=S.day.claimed[m.id];
+    return `<div class="mission"><div class="t">${m.text} <span class="mute">(+${m.reward}⭐)</span>
+      <div class="bar"><i style="width:${cur/m.goal*100}%"></i></div></div>
+      ${claimed?'<span class="done">✅</span>':done?`<button onclick="claim('${m.id}')">Reclamar</button>`:`<span class="mute">${cur}/${m.goal}</span>`}</div>`}).join('');
+  const tcard=t=>`<button class="topic" onclick="start('${t.id}')">
+    <div class="e">${t.emoji}</div><b>${t.name}</b>
+    <div class="bar"><i style="width:${topicProgress(t)/t.words.length*100}%"></i></div>
+    <div class="mute" style="margin-top:6px">${topicProgress(t)}/${t.words.length} dominadas</div></button>`;
+  const pt=pathTopics(),ids=pt.map(t=>t.id),a=AREA();
+  const all=pt.flatMap(t=>t.words),dom=all.filter(w=>wlevel(null,w)>=2).length;
+  const route=`<div class="card"><b>${a.emoji} Tu ruta: ${a.name}</b> <span class="mute">· ${KIND()}</span>
+      <div class="bar" style="margin:10px 0 6px"><i style="width:${dom/all.length*100}%"></i></div>
+      <div class="mute" style="margin-bottom:12px">${dom} de ${all.length} palabras clave de tu área dominadas</div>
+      <button class="btn" onclick="start('mix')">▶ Practicar mi ruta</button></div>`;
+  const topics=pt.map(tcard).join('');
+  const others=TOPICS.filter(t=>!ids.includes(t.id)).map(tcard).join('');
+  return `<div class="card"><b>Nivel ${lvl()}</b> <span class="mute">· ${into}/${LEVEL_XP} XP</span>
+      <div class="bar" style="margin-top:8px"><i style="width:${into/LEVEL_XP*100}%"></i></div></div>
+    ${route}
+    <div class="card"><h3 style="margin-bottom:6px">🎯 Misiones de hoy</h3>${missions}</div>
+    <h3 style="margin:18px 0 10px">Temas de tu ruta</h3><div class="grid">${topics}</div>
+    <h3 style="margin:22px 0 10px">Otros temas</h3><div class="grid">${others}</div>`;
+}
+function claim(id){
+  const m=MISSIONS.find(x=>x.id===id);ensureDay();
+  if(S.day.claimed[id]||m.get(S.day)<m.goal)return;
+  S.day.claimed[id]=true;addPoints(m.reward);save();burst('⭐');toast(`+${m.reward} ⭐ ¡Misión cumplida!`);render();
+}
+
+/* ---- sesión ---- */
+function start(tid){
+  const t=tid==='mix'?mixTopic():TOPICS.find(x=>x.id===tid);
+  // prioriza las menos dominadas; desempata al azar
+  const picked=shuffle(t.words).sort((a,b)=>wlevel(t,a)-wlevel(t,b)).slice(0,SESSION_SIZE);
+  sess={t,queue:shuffle(picked),total:picked.length,done:0,combo:0,best:0,pts:0,right:0,retried:new Set(),state:'ask',pick:null,firstTry:new Set()};
+  view='session';render();
+}
+function renderSession(app){
+  const w=sess.queue[0];
+  if(!w){return finish()}
+  if(!sess.opts||sess.optsFor!==w){
+    // modo escucha: solo con palabras que ya viste (nivel>=1 o fallada en esta sesión)
+    const seen=wlevel(sess.t,w)>=1||sess.retried.has(wkey(sess.t,w));
+    sess.listen=seen&&Math.random()<.6;
+    const i=sess.listen?0:1;
+    sess.correct=w[i];
+    const wrongs=shuffle(sess.t.words.filter(x=>x[i]!==w[i])).slice(0,2).map(x=>x[i]);
+    sess.opts=shuffle([w[i],...wrongs]);sess.optsFor=w;
+    setTimeout(()=>say(w[0]),250); // la palabra se pronuncia sola
+  }
+  const answered=sess.state==='answered';
+  const hide=sess.listen&&!answered;
+  app.innerHTML=`<div class="top"><button class="x-close" onclick="quit()">✕</button>
+      <div style="flex:1"><div class="bar"><i style="width:${sess.done/sess.total*100}%"></i></div></div>
+      <span class="chip">${sess.combo>=2?'🔥 x'+sess.combo:'⭐ '+sess.pts}</span></div>
+    <div class="card word">${sess.listen?'<div class="mute" style="margin-bottom:6px">🎧 Modo escucha</div>':''}
+      <div class="em">${hide?'🎧':w[2]}</div><div class="en">${hide?'¿Qué palabra escuchas?':w[0]}</div>
+      <button class="say" style="${hide?'font-size:20px;padding:12px 22px':''}" onclick="say('${w[0].replace(/'/g,"\\'")}')">🔊 Escuchar${hide?' de nuevo':''}</button>
+      ${answered?`<div class="ex">“${w[3]}”</div>`:''}</div>
+    <div class="opts">${sess.opts.map(o=>{
+      let c='';if(answered){if(o===sess.correct)c='ok';else if(o===sess.pick)c='bad'}
+      return `<button class="opt ${c}" ${answered?'disabled':''} onclick="answer(this,${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`}).join('')}</div>
+    ${answered?`<button class="btn" style="margin-top:14px" onclick="next()">Siguiente →</button>`:''}`;
+}
+function answer(btn,opt){
+  const w=sess.queue[0],t=sess.t,key=wkey(t,w);
+  if(sess.state==='answered')return;
+  sess.pick=opt;sess.state='answered';ensureDay();
+  const ok=opt===sess.correct, first=!sess.retried.has(key);
+  if(ok){
+    sess.combo++;sess.best=Math.max(sess.best,sess.combo);
+    let p=10+(sess.combo>=3?5:0);sess.pts+=p;addPoints(p);sess.right++;
+    if(first){
+      const old=S.words[key]||0;S.words[key]=Math.min(3,old+1);
+      if(old===0)S.day.newWords++;
+    }
+    S.day.best=Math.max(S.day.best,sess.combo);
+    burst(sess.combo>=3?'🔥':'⭐',sess.combo>=3?10:5);
+    if(sess.combo===3)toast('🔥 ¡Racha de 3! +5 extra por acierto');
+  }else{
+    sess.combo=0;
+    if(first)S.words[key]=Math.max(0,(S.words[key]||0)-1);
+    sess.retried.add(key);sess.queue.push(w); // vuelve a aparecer al final
+    document.querySelector('.card.word').classList.add('shake');
+  }
+  save();render();
+  if(ok&&!sess.listen)setTimeout(()=>say(w[0]),150);
+}
+function next(){
+  const w=sess.queue.shift();
+  const wasRight=sess.pick===sess.correct;
+  if(wasRight)sess.done=Math.min(sess.total,sess.done+1);
+  sess.state='ask';sess.pick=null;sess.opts=null;
+  render();
+}
+function quit(){if(confirm('¿Salir? Lo ganado se conserva.')){view='home';sess=null;render()}}
+function finish(){
+  ensureDay();
+  const bonus=20;addPoints(bonus);sess.pts+=bonus;S.day.sessions++;
+  if(S.lastDay!==today()){S.streak=(S.lastDay===yesterday()?S.streak:0)+1;S.lastDay=today()}
+  save();view='summary';burst('🎉',16);render();
+}
+function renderSummary(app){
+  const acc=Math.round(sess.right/(sess.right+sess.retried.size)*100);
+  app.innerHTML=`<div class="center" style="padding-top:40px"><div class="big">🎉</div>
+    <h1>¡Sesión completada!</h1><p class="mute">Terminaste en 2 minutos. Eso es constancia.</p></div>
+    <div class="card center"><div style="font-size:34px;font-weight:800">+${sess.pts} ⭐</div>
+      <div class="mute">Incluye +20 de bono por terminar</div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <div>🎯 ${acc}% de precisión · 🔥 mejor racha ${sess.best} · 🔥 día ${S.streak} seguido</div></div>
+    <button class="btn" onclick="start('${sess.t.id}')">Otra ronda</button>
+    <button class="btn sec" style="margin-top:10px" onclick="view='home';sess=null;render()">Volver a misiones</button>`;
+}
+
+/* ---- perfil ---- */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view==='profile')render()});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;if(view==='profile')render()});
+function installApp(){if(!deferredPrompt)return;deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;render()})}
+function profileView(){
+  const a=AREA(),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const inst=standalone?'<p>✅ Ya la tienes instalada.</p>'
+    :deferredPrompt?'<button class="btn" onclick="installApp()">📲 Instalar en este dispositivo</button>'
+    :'<p class="mute" style="margin:0">En el celular: abre el menú del navegador y elige <b>“Instalar app”</b> o <b>“Añadir a pantalla de inicio”</b> (en iPhone: Compartir → Añadir a inicio).</p>';
+  return `<div class="card"><h3>👤 Mi perfil</h3><p style="margin:8px 0 12px">${KIND()} · ${a.emoji} ${a.name}</p>
+      <button class="btn sec" onclick="changeProfile()">Cambiar mi carrera o área</button></div>
+    ${window.cloud?cloud.accountHTML():''}
+    <div class="card"><h3 style="margin-bottom:8px">📲 App sin internet</h3>${inst}
+      <p class="mute" style="margin:10px 0 0">Una vez abierta con internet, funciona también sin conexión.</p></div>`;
+}
+
+/* ---- premios ---- */
+function rewardsView(){
+  const rows=S.rewards.map(r=>`<div class="reward"><div class="t">${esc(r.name)}<div class="mute">${r.cost} ⭐</div></div>
+    <button ${S.points<r.cost?'disabled':''} onclick="redeem('${r.id}')">Canjear</button>
+    <button class="x" onclick="delReward('${r.id}')">✕</button></div>`).join('');
+  const hist=S.history.slice(-5).reverse().map(h=>`<div class="mute">✔ ${esc(h.name)} · ${h.date}</div>`).join('')||'<div class="mute">Aún no canjeas nada. ¡Te lo mereces!</div>';
+  return `<div class="card"><h3>🎁 Tus premios</h3><p class="mute">Tú decides cómo te recompensas. Gana ⭐ estudiando y cámbialas por algo real.</p>${rows}</div>
+    <div class="card"><h3 style="margin-bottom:8px">➕ Crear premio</h3>
+      <input id="rn" placeholder="Ej: Salir a caminar 🚶" maxlength="40"><input id="rc" type="number" inputmode="numeric" placeholder="Costo en ⭐ (ej. 200)">
+      <button class="btn" onclick="addReward()">Agregar</button></div>
+    <div class="card"><h3 style="margin-bottom:8px">Canjeados recientes</h3>${hist}</div>`;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function redeem(id){
+  const r=S.rewards.find(x=>x.id===id);if(!r||S.points<r.cost)return;
+  S.points-=r.cost;S.history.push({name:r.name,date:today()});save();burst('🎁',14);toast('¡Disfruta tu premio! 🎉');render();
+}
+function addReward(){
+  const n=$('#rn').value.trim(),c=parseInt($('#rc').value,10);
+  if(!n||!(c>0))return toast('Escribe nombre y costo');
+  S.rewards.push({id:'r'+Date.now(),name:n,cost:c});save();render();
+}
+function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);save();render()}
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();
+if(window.cloud)cloud.init();
+</script>
+</body>
+</html>
