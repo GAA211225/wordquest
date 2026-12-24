@@ -4,7 +4,7 @@
   const cfg = window.FIREBASE_CONFIG, V = '10.12.2';
   let auth = null, db = null, user = null, loaded = false, loading = null, timer = null, busy = false;
   const toast = m => window.toast && window.toast(m);
-  const redraw = () => { if (window.view === 'profile' && window.render) window.render(); };
+  const redraw = () => { if (window.wq && wq.view() === 'profile') window.render(); };
 
   function script(src) {
     return new Promise((ok, no) => {
@@ -26,17 +26,35 @@
   }
 
   const ref = () => db.collection('wordquest_users').doc(user.uid);
-  // Gana la copia más reciente (por fecha de último cambio).
+  // Qué cuenta usó este dispositivo por última vez.
+  const LINK = 'wordquest_uid';
+  const linked = () => { try { return localStorage.getItem(LINK); } catch (e) { return null; } };
+  const link = id => { try { localStorage.setItem(LINK, id); } catch (e) { } };
+  // Primera vez con esta cuenta en el dispositivo: la fecha no sirve para comparar, porque
+  // elegir carrera ya cuenta como cambio. Se conserva el avance con más XP (nunca baja);
+  // si el dispositivo era de otra cuenta, manda la nube.
+  // Después gana la copia más reciente (por fecha de último cambio).
   async function sync() {
     if (!user || busy) return;
     busy = true;
     try {
-      const snap = await ref().get(), local = wq.get();
+      const id = user.uid, snap = await ref().get(), local = wq.get(), prev = linked();
+      if (snap.exists && prev !== id) {
+        const cloudData = JSON.parse(snap.data().data);
+        if (prev || (cloudData.xp || 0) >= (local.xp || 0)) {
+          wq.set(cloudData); toast('☁️ Progreso recuperado');
+        } else {
+          local.updated = Date.now(); wq.set(local);
+          await ref().set({ data: JSON.stringify(local), updated: local.updated });
+        }
+        link(id); busy = false; return;
+      }
       if (snap.exists && snap.data().updated > (local.updated || 0)) {
         wq.set(JSON.parse(snap.data().data)); toast('☁️ Progreso recuperado');
       } else if (!snap.exists || snap.data().updated < local.updated) {
         await ref().set({ data: JSON.stringify(local), updated: local.updated });
       }
+      link(id);
     } catch (e) { /* sin red: se reintenta después */ }
     busy = false;
   }

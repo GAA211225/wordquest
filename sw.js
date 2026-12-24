@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que funcione sin internet.
 // Sube la versión cada vez que cambies un archivo de la app.
-const VERSION = 'wq-v2';
+const VERSION = 'wq-v3';
 const FILES = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 

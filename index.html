@@ -390,7 +390,7 @@ function save(keep){
   if(!keep&&window.cloud)cloud.touch();
 }
 // puente para cloud.js (cuentas)
-window.wq={get:()=>S,set:x=>{S=x;ensureDay();save(true);render()}};
+window.wq={get:()=>S,view:()=>view,set:x=>{S=x;ensureDay();save(true);render()}};
 function ensureDay(){
   if(!S.day||S.day.date!==today()) S.day={date:today(),sessions:0,newWords:0,best:0,claimed:{}};
 }
@@ -405,6 +405,8 @@ const MISSIONS = [
 /* ============ UTILIDADES ============ */
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// la racha solo sigue viva si la última sesión fue hoy o ayer
+const streakNow=()=>S.lastDay===today()||S.lastDay===yesterday()?S.streak:0;
 const lvl=()=>Math.floor(S.xp/LEVEL_XP)+1;
 const wkey=(t,w)=>w[4]+':'+w[0];
 const wlevel=(t,w)=>S.words[wkey(t,w)]||0;
@@ -457,7 +459,7 @@ function render(){
   if(view==='summary') return renderSummary(app);
   if(!S.profile||view==='onboard') return renderOnboard(app);
   const header=`<div class="top"><h2>WordQuest 🚀</h2>
-    <div><span class="chip">🔥 ${S.streak}</span> <span class="chip">⭐ ${S.points}</span></div></div>`;
+    <div><span class="chip">🔥 ${streakNow()}</span> <span class="chip">⭐ ${S.points}</span></div></div>`;
   let body='';
   if(view==='home') body=homeView();
   if(view==='rewards') body=rewardsView();
@@ -508,7 +510,7 @@ function start(tid){
   const t=tid==='mix'?mixTopic():TOPICS.find(x=>x.id===tid);
   // prioriza las menos dominadas; desempata al azar
   const picked=shuffle(t.words).sort((a,b)=>wlevel(t,a)-wlevel(t,b)).slice(0,SESSION_SIZE);
-  sess={t,queue:shuffle(picked),total:picked.length,done:0,combo:0,best:0,pts:0,right:0,retried:new Set(),state:'ask',pick:null,firstTry:new Set()};
+  sess={t,queue:shuffle(picked),total:picked.length,done:0,combo:0,best:0,pts:0,right:0,misses:0,t0:Date.now(),retried:new Set(),state:'ask',pick:null,firstTry:new Set()};
   view='session';render();
 }
 function renderSession(app){
@@ -554,7 +556,7 @@ function answer(btn,opt){
     burst(sess.combo>=3?'🔥':'⭐',sess.combo>=3?10:5);
     if(sess.combo===3)toast('🔥 ¡Racha de 3! +5 extra por acierto');
   }else{
-    sess.combo=0;
+    sess.combo=0;sess.misses++;
     if(first)S.words[key]=Math.max(0,(S.words[key]||0)-1);
     sess.retried.add(key);sess.queue.push(w); // vuelve a aparecer al final
     document.querySelector('.card.word').classList.add('shake');
@@ -572,14 +574,19 @@ function next(){
 function quit(){if(confirm('¿Salir? Lo ganado se conserva.')){view='home';sess=null;render()}}
 function finish(){
   ensureDay();
+  sess.secs=Math.max(1,Math.round((Date.now()-sess.t0)/1000));
   const bonus=20;addPoints(bonus);sess.pts+=bonus;S.day.sessions++;
   if(S.lastDay!==today()){S.streak=(S.lastDay===yesterday()?S.streak:0)+1;S.lastDay=today()}
   save();view='summary';burst('🎉',16);render();
 }
+function duration(s){
+  if(s<60)return s===1?'1 segundo':s+' segundos';
+  const m=Math.round(s/60);return m===1?'1 minuto':m+' minutos';
+}
 function renderSummary(app){
-  const acc=Math.round(sess.right/(sess.right+sess.retried.size)*100);
+  const acc=Math.round(sess.right/(sess.right+sess.misses)*100);
   app.innerHTML=`<div class="center" style="padding-top:40px"><div class="big">🎉</div>
-    <h1>¡Sesión completada!</h1><p class="mute">Terminaste en 2 minutos. Eso es constancia.</p></div>
+    <h1>¡Sesión completada!</h1><p class="mute">Terminaste en ${duration(sess.secs)}. Eso es constancia.</p></div>
     <div class="card center"><div style="font-size:34px;font-weight:800">+${sess.pts} ⭐</div>
       <div class="mute">Incluye +20 de bono por terminar</div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <div>🎯 ${acc}% de precisión · 🔥 mejor racha ${sess.best} · 🔥 día ${S.streak} seguido</div></div>
